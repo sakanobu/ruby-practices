@@ -20,6 +20,7 @@ date = Date.new(year, month, 1)
 print '   ' * date.wday
 
 (date..Date.new(year, month, -1)).each do |d|
-  print "#{d.strftime('%e')} "
-  puts '' if d.saturday?
+  print d.strftime('%e')
+  separator = d.saturday? ? "\n" : ' '
+  print separator
 end
