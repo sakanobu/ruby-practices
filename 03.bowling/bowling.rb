@@ -1,11 +1,10 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-score = ARGV[0]
-scores = score.split(',')
-shots = []
-
 TOTAL_SHOTS_TO_NINTH_FRAME = 18
+
+scores = ARGV[0].split(',')
+shots = []
 
 scores.each do |s|
   if s == 'X'
@@ -23,35 +22,21 @@ if frames.size == 11
   frames.last << last_shot
 end
 
-point = 0
+puts(frames.each_with_index.sum do |frame, i|
+  next_frame, after_next_frame = frames[i + 1, 2]
 
-# 1 ~ 8 フレーム目
-point += frames.each_cons(3).sum do |three_frames|
-  current_frame, next_frame, next_next_frame = three_frames
+  # 10 フレーム目、もしくは、オープンフレーム
+  next frame.sum if i == 9 || frame.sum < 10
 
-  next current_frame.sum if current_frame.sum < 10
+  # スペア
+  next 10 + next_frame.first if frame.first != 10
 
-  next 10 + next_frame.first if current_frame.first != 10
-
-  if next_frame.first == 10
-    20 + next_next_frame.first
+  # ストライク
+  if i == 8
+    10 + next_frame.take(2).sum
+  elsif next_frame.first == 10
+    20 + after_next_frame.first
   else
     10 + next_frame.sum
   end
-end
-
-ninth_frame, tenth_frame = frames.drop(8)
-
-# 9 フレーム目
-point += if ninth_frame.sum < 10
-           ninth_frame.sum
-         elsif ninth_frame.first != 10
-           10 + tenth_frame.first
-         else
-           10 + tenth_frame.take(2).sum
-         end
-
-# 10 フレーム目
-point += tenth_frame.sum
-
-puts point
+end)
